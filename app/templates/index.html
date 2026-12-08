@@ -343,6 +343,65 @@
       border-radius: 8px;
       object-fit: cover;
     }
+    .client-picker {
+      display: grid;
+      gap: 8px;
+      max-width: 420px;
+      margin-bottom: 16px;
+    }
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: 600 0.95rem/1.2 Manrope, sans-serif;
+    }
+    .client-detail {
+      display: none;
+    }
+    .client-detail.is-visible {
+      display: block;
+    }
+    .client-detail-empty {
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(247, 241, 232, 0.45);
+    }
+    .client-metrics {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (max-width: 800px) {
+      .client-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .client-metrics { grid-template-columns: 1fr; }
+    }
+    .client-metric {
+      background: linear-gradient(180deg, #fff 0%, #fffaf3 100%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+    .client-metric .metric-label {
+      font-size: 11px;
+    }
+    .client-metric .metric-value {
+      margin-top: 8px;
+      font-size: 1.2rem;
+      color: var(--teal-deep);
+    }
+    .client-metric.net .metric-value {
+      color: var(--orange-deep);
+    }
+    .client-metric .metric-hint {
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
@@ -466,33 +525,64 @@
 
     <section class="panel">
       <h2>Client Margins</h2>
-      <p class="subtle">{{ start_date }} → {{ end_date }}. Overhead allocated by each client’s share of revenue.</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Client</th>
-            <th class="num">Revenue</th>
-            <th class="num">COGS</th>
-            <th class="num">Gross Margin</th>
-            <th class="num">Allocated Overhead</th>
-            <th class="num">Net Margin</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for client in summary.clients %}
-          <tr>
-            <td>{{ client.client_name }}</td>
-            <td class="num">{{ client.revenue|currency }}</td>
-            <td class="num">{{ client.cogs|currency }}</td>
-            <td class="num">{{ client.gross_margin|currency }} ({{ "%.1f"|format(client.gross_margin_pct) }}%)</td>
-            <td class="num">{{ client.allocated_overhead|currency }}</td>
-            <td class="num">{{ client.net_margin|currency }} ({{ "%.1f"|format(client.net_margin_pct) }}%)</td>
-          </tr>
-          {% else %}
-          <tr><td colspan="6">No client data for this period. Run Sync Shepherd.</td></tr>
+      <p class="subtle">{{ start_date }} → {{ end_date }}. Choose a client to review their allocated overhead and margins.</p>
+      {% if summary.clients %}
+      {% set clients_alpha = summary.clients|sort(attribute='client_name') %}
+      <div class="client-picker">
+        <label for="client-select">Client</label>
+        <select id="client-select">
+          <option value="">Select a client…</option>
+          {% for client in clients_alpha %}
+          <option value="{{ loop.index0 }}">{{ client.client_name }}</option>
           {% endfor %}
-        </tbody>
-      </table>
+        </select>
+      </div>
+      <div id="client-detail-empty" class="client-detail-empty">
+        Select a client to see revenue, COGS, gross margin, allocated overhead, and net margin.
+      </div>
+      <div id="client-detail" class="client-detail" aria-live="polite">
+        <div class="client-metrics">
+          <div class="client-metric">
+            <div class="metric-label">Revenue</div>
+            <div class="metric-value" id="client-revenue">—</div>
+          </div>
+          <div class="client-metric">
+            <div class="metric-label">COGS</div>
+            <div class="metric-value" id="client-cogs">—</div>
+          </div>
+          <div class="client-metric">
+            <div class="metric-label">Gross Margin</div>
+            <div class="metric-value" id="client-gross">—</div>
+            <div class="metric-hint" id="client-gross-pct"></div>
+          </div>
+          <div class="client-metric">
+            <div class="metric-label">Allocated Overhead</div>
+            <div class="metric-value" id="client-overhead">—</div>
+          </div>
+          <div class="client-metric net">
+            <div class="metric-label">Net Margin</div>
+            <div class="metric-value" id="client-net">—</div>
+            <div class="metric-hint" id="client-net-pct"></div>
+          </div>
+        </div>
+      </div>
+      <script id="client-margins-data" type="application/json">[
+        {%- for client in clients_alpha %}
+        {{ {
+          "client_name": client.client_name,
+          "revenue": client.revenue,
+          "cogs": client.cogs,
+          "gross_margin": client.gross_margin,
+          "gross_margin_pct": client.gross_margin_pct,
+          "allocated_overhead": client.allocated_overhead,
+          "net_margin": client.net_margin,
+          "net_margin_pct": client.net_margin_pct
+        } | tojson }}{% if not loop.last %},{% endif %}
+        {%- endfor %}
+      ]</script>
+      {% else %}
+      <div class="client-detail-empty">No client data for this period. Run Sync Shepherd.</div>
+      {% endif %}
     </section>
 
     <section class="panel">
@@ -583,6 +673,50 @@
   </div>
 
   <script>
+    function formatMoney(value) {
+      const amount = Number(value || 0);
+      return amount.toLocaleString(undefined, {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function formatPct(value) {
+      return `${Number(value || 0).toFixed(1)}%`;
+    }
+
+    function initClientPicker() {
+      const dataEl = document.getElementById('client-margins-data');
+      const select = document.getElementById('client-select');
+      const detail = document.getElementById('client-detail');
+      const empty = document.getElementById('client-detail-empty');
+      if (!dataEl || !select || !detail || !empty) return;
+
+      const clients = JSON.parse(dataEl.textContent || '[]');
+
+      function showClient(index) {
+        if (index === '' || clients[index] == null) {
+          detail.classList.remove('is-visible');
+          empty.style.display = '';
+          return;
+        }
+        const client = clients[index];
+        document.getElementById('client-revenue').textContent = formatMoney(client.revenue);
+        document.getElementById('client-cogs').textContent = formatMoney(client.cogs);
+        document.getElementById('client-gross').textContent = formatMoney(client.gross_margin);
+        document.getElementById('client-gross-pct').textContent = formatPct(client.gross_margin_pct);
+        document.getElementById('client-overhead').textContent = formatMoney(client.allocated_overhead);
+        document.getElementById('client-net').textContent = formatMoney(client.net_margin);
+        document.getElementById('client-net-pct').textContent = formatPct(client.net_margin_pct);
+        empty.style.display = 'none';
+        detail.classList.add('is-visible');
+      }
+
+      select.addEventListener('change', () => showClient(select.value));
+    }
+
     async function runSync(path) {
       const params = new URLSearchParams(window.location.search);
       const start = params.get('start') || '{{ start_date }}';
@@ -600,6 +734,8 @@
         status.textContent = 'Sync failed.';
       }
     }
+
+    initClientPicker();
   </script>
 </body>
 </html>
