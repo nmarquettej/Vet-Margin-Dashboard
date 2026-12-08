@@ -50,7 +50,65 @@ SUMMARY_KEY_MAP = {
 }
 
 
-def parse_report_api_payload(payload: dict[str, Any]) -> ShepherdReportData | None:
+def parse_report_text(text: str) -> ShepherdReportData | None:
+    """Parse Shepherd's text/HTML Revenue & Cost Overview export."""
+    lines = [line.strip().strip('"') for line in (text or "").splitlines()]
+    lines = [line for line in lines if line]
+    if not lines:
+        return None
+
+    data = ShepherdReportData(source="api-text")
+    for index, line in enumerate(lines):
+        if "%" in line:
+            continue
+        mapped = SUMMARY_KEY_MAP.get(_normalize_key(line))
+        if not mapped or index + 1 >= len(lines):
+            continue
+        raw_amount = lines[index + 1]
+        if "%" in raw_amount:
+            continue
+        amount = _parse_money(raw_amount)
+        if amount:
+            setattr(data, mapped, amount)
+
+    # Prefer section totals when present.
+    for index, line in enumerate(lines):
+        if _normalize_key(line) != "total" and not _normalize_key(line).startswith("total "):
+            continue
+        # CSV-ish total rows: Total:,-,181,"$32,944.91","$27,147.35","$5,797.56"
+        if "," not in line and index + 1 < len(lines) and "," in lines[index + 1]:
+            line = lines[index + 1]
+        parts = [part.strip() for part in next(csv.reader([line]))]
+        if len(parts) < 3:
+            continue
+        label = "Reference Lab" if "lab" in _normalize_key(" ".join(lines[max(0, index - 8) : index + 1])) else None
+        if "bundle" in _normalize_key(" ".join(lines[max(0, index - 8) : index + 1])):
+            label = "Bundles"
+        if not label:
+            continue
+        amounts = [_parse_money(part) for part in parts[1:] if _parse_money(part)]
+        if len(amounts) >= 2:
+            data.categories.append(
+                {"category": label, "revenue": amounts[0], "cogs": amounts[1]}
+            )
+
+    if not data.revenue and not data.cogs:
+        return None
+    if not data.gross_margin:
+        data.gross_margin = data.revenue - data.cogs
+    if not data.service_sales and data.revenue and data.inventory_sales:
+        data.service_sales = max(data.revenue - data.inventory_sales, 0.0)
+    if not data.inventory_sales and data.revenue and data.service_sales:
+        data.inventory_sales = max(data.revenue - data.service_sales, 0.0)
+    return data
+
+
+def parse_report_api_payload(payload: dict[str, Any] | str) -> ShepherdReportData | None:
+    if isinstance(payload, str):
+        return parse_report_text(payload)
+    if isinstance(payload, dict) and payload.get("_report_text"):
+        return parse_report_text(str(payload["_report_text"]))
+
     items = payload.get("item") or payload.get("items") or payload
     if isinstance(items, dict):
         items = [items]

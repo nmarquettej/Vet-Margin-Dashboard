@@ -3,268 +3,627 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vet Margin Dashboard</title>
+  <title>Whisker Waggin’ · Margin Dashboard</title>
+  <link rel="icon" type="image/png" href="/static/brand/logo-icon-96.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --accent: #2563eb;
-      --good: #059669;
-      --warn: #d97706;
-      --border: #e5e7eb;
+      --teal: #0a4a5a;
+      --teal-deep: #073845;
+      --teal-mid: #2f7f88;
+      --teal-soft: #d7ecee;
+      --orange: #e8943a;
+      --orange-deep: #c77822;
+      --plum: #5c3a6e;
+      --cream: #f7f1e8;
+      --cream-deep: #efe6d8;
+      --paper: #fffcf7;
+      --ink: #12343d;
+      --muted: #5f7379;
+      --line: #dfd5c6;
+      --good: #1f7a5c;
+      --good-bg: #e7f5ef;
+      --warn: #9a5b10;
+      --warn-bg: #fff4e5;
+      --danger: #b42318;
+      --shadow: 0 12px 32px rgba(10, 74, 90, 0.08);
+      --radius: 18px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, Segoe UI, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100vh;
+      font-family: Manrope, "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(920px 380px at 0% -8%, rgba(47, 127, 136, 0.18), transparent 55%),
+        radial-gradient(760px 340px at 100% 0%, rgba(232, 148, 58, 0.12), transparent 48%),
+        linear-gradient(180deg, var(--cream) 0%, #f2e9dc 100%);
     }
-    .container {
-      max-width: 1200px;
+    .brand-strip {
+      height: 6px;
+      background: linear-gradient(90deg, var(--teal) 0%, var(--teal-mid) 45%, var(--orange) 100%);
+    }
+    .shell {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px;
+      padding: 22px 20px 52px;
     }
-    h1, h2 { margin: 0 0 12px; }
-    .subtle { color: var(--muted); }
-    .grid {
-      display: grid;
-      gap: 16px;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      margin: 20px 0;
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px 24px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      background: rgba(255, 252, 247, 0.9);
+      border: 1px solid rgba(223, 213, 198, 0.95);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
     }
-    .summary-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 0 1 auto;
     }
-    @media (max-width: 900px) {
-      .summary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .brand img.logo {
+      height: 52px;
+      width: auto;
+      max-width: min(340px, 55vw);
+      display: block;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .page-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      align-items: end;
+      margin: 0 0 16px;
+    }
+    .page-title h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--teal);
+    }
+    .page-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .eyebrow {
+      margin: 0 0 4px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--orange);
+    }
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-left: auto;
+      max-width: 100%;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--teal);
+      white-space: nowrap;
+    }
+    .pill.good {
+      background: var(--good-bg);
+      border-color: #b7e0cf;
+      color: var(--good);
+    }
+    .pill.warn {
+      background: var(--warn-bg);
+      border-color: #f2d3a2;
+      color: var(--warn);
+    }
+    .banner {
+      padding: 13px 15px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      background: #eef7f8;
+      border: 1px solid #c5e0e4;
+      color: var(--teal-deep);
+      line-height: 1.45;
+    }
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: #f2d3a2;
+      color: var(--warn);
+    }
+    .banner.good {
+      background: var(--good-bg);
+      border-color: #b7e0cf;
+      color: var(--good);
+    }
+    .banner code {
+      font-size: 0.9em;
+      background: rgba(255,255,255,0.65);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
       padding: 18px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      margin-bottom: 16px;
     }
-    .metric-label { color: var(--muted); font-size: 14px; }
-    .metric-value { font-size: 28px; font-weight: 700; margin-top: 8px; }
-    .toolbar {
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--teal);
+    }
+    .subtle { color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
+    .control-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: end;
-      margin-bottom: 20px;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background: rgba(255, 252, 247, 0.78);
+      border: 1px solid rgba(223, 213, 198, 0.9);
+      border-radius: 16px;
     }
-    label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
-    input[type="date"] {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    input[type="date"], input[type="url"] {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      min-width: 148px;
     }
     button, .button {
-      background: var(--accent);
-      color: white;
+      appearance: none;
       border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
+      border-radius: 12px;
+      padding: 10px 15px;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
-      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: 700 0.9rem/1 Manrope, sans-serif;
+      background: var(--teal);
+      color: #fff;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 18px rgba(10, 74, 90, 0.16);
     }
+    button:hover, .button:hover { background: var(--teal-deep); transform: translateY(-1px); }
     button.secondary, .button.secondary {
-      background: white;
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--teal);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+    button.accent, .button.accent {
+      background: var(--orange);
+      box-shadow: 0 8px 18px rgba(232, 148, 58, 0.24);
+    }
+    button.accent:hover, .button.accent:hover { background: var(--orange-deep); }
+    .summary-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 0 0 16px;
+    }
+    @media (max-width: 900px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .brand img.logo { height: 46px; }
+    }
+    .metric {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fff 0%, #fffaf3 100%);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+    }
+    .metric::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: var(--teal-mid);
+    }
+    .metric.net::before { background: var(--orange); }
+    .metric.overhead::before { background: var(--plum); }
+    .metric.cogs::before { background: var(--teal); }
+    .metric-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .metric-value {
+      margin-top: 10px;
+      font-size: clamp(1.5rem, 2.3vw, 1.85rem);
+      font-weight: 800;
+      color: var(--teal-deep);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric.net .metric-value { color: var(--orange-deep); }
+    .metric-hint {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 14px;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
     }
     th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
       text-align: left;
+      vertical-align: top;
     }
-    th { color: var(--muted); font-weight: 600; }
-    .status-ok { color: var(--good); }
-    .status-error { color: #dc2626; }
-    .banner {
-      padding: 12px 14px;
-      border-radius: 10px;
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 800;
+      background: rgba(247, 241, 232, 0.7);
+    }
+    td.num, th.num { text-align: right; }
+    tbody tr:hover { background: rgba(215, 236, 238, 0.35); }
+    .status-ok { color: var(--good); font-weight: 700; }
+    .status-error { color: var(--danger); font-weight: 700; }
+    #sync-status { font-weight: 600; color: var(--muted); font-size: 0.9rem; }
+    .footer-note {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .footer-note img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .client-picker {
+      display: grid;
+      gap: 8px;
+      max-width: 420px;
       margin-bottom: 16px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
     }
-    .banner.warn {
-      background: #fffbeb;
-      border-color: #fcd34d;
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: 600 0.95rem/1.2 Manrope, sans-serif;
     }
-    .banner.good {
-      background: #ecfdf5;
-      border-color: #6ee7b7;
+    .client-detail {
+      display: none;
+    }
+    .client-detail.is-visible {
+      display: block;
+    }
+    .client-detail-empty {
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(247, 241, 232, 0.45);
+    }
+    .client-metrics {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (max-width: 800px) {
+      .client-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .client-metrics { grid-template-columns: 1fr; }
+    }
+    .client-metric {
+      background: linear-gradient(180deg, #fff 0%, #fffaf3 100%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+    .client-metric .metric-label {
+      font-size: 11px;
+    }
+    .client-metric .metric-value {
+      margin-top: 8px;
+      font-size: 1.2rem;
+      color: var(--teal-deep);
+    }
+    .client-metric.net .metric-value {
+      color: var(--orange-deep);
+    }
+    .client-metric .metric-hint {
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Vet Margin Dashboard</h1>
-    <p class="subtle">Shepherd revenue &amp; COGS combined with QuickBooks overhead for your mobile clinic. QBO mode: <strong>{{ qbo_environment }}</strong>.</p>
+  <div class="brand-strip" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="logo" src="/static/brand/logo-horizontal.png" alt="Whisker Waggin’ Mobile Veterinary Care">
+      </div>
+      <div class="status-pills">
+        <span class="pill {% if qbo_connected and qbo_environment == 'production' %}good{% elif qbo_connected %}warn{% endif %}">
+          QBO · {{ qbo_environment }}{% if qbo_connected %} · connected{% else %} · offline{% endif %}
+        </span>
+        {% if qbo_company_name %}
+        <span class="pill">{{ qbo_company_name }}</span>
+        {% endif %}
+        {% if summary.using_shepherd_report %}
+        <span class="pill good">Shepherd report totals</span>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="page-title">
+      <div>
+        <p class="eyebrow">Practice finance</p>
+        <h1>Margin Dashboard</h1>
+        <p>Shepherd revenue &amp; COGS · QuickBooks overhead</p>
+      </div>
+    </div>
 
     {% if summary.using_shepherd_report %}
     <div class="banner good">
-      <strong>Revenue and COGS match Shepherd's Revenue &amp; Cost report.</strong>
-      Totals are pulled from the <code>revenue-and-cost-overview-report</code> API for this period.
+      <strong>Revenue and COGS match Shepherd’s Revenue &amp; Cost report</strong> for this period.
     </div>
     {% elif summary.revenue > 0 and summary.cogs_is_partial %}
     <div class="banner warn">
-      <strong>COGS is a best-effort estimate from Shepherd inventory data.</strong>
-      It may be lower than Shepherd's Revenue &amp; Cost report because lab and service product
-      costs are not fully exposed via the OpenAPI. Totals will auto-update if Shepherd enables
-      the <code>revenue-and-cost-overview-report</code> API endpoint.
+      <strong>COGS is still an inventory estimate.</strong>
+      Sync Shepherd again so practice totals can pull from the Revenue &amp; Cost report.
     </div>
     {% endif %}
 
     {% if summary.revenue == 0 and summary.overhead == 0 %}
     <div class="banner">
-      <strong>Dashboard is empty until you sync data.</strong>
-      <ol style="margin: 8px 0 0; padding-left: 20px;">
-        <li>Set the date range to a period where you have invoices in Shepherd.</li>
-        <li>Click <strong>Sync All</strong> (or Sync Shepherd + Sync QuickBooks).</li>
-        <li>Check <strong>Recent Sync Activity</strong> at the bottom if anything fails.</li>
-      </ol>
+      <strong>No data for this period yet.</strong>
+      Choose dates with invoices, then run <strong>Sync All</strong>.
     </div>
     {% endif %}
 
-    {% if not qbo_connected and qbo_configured %}
+    {% if qbo_status == 'error' and qbo_error_detail %}
+    <div class="banner warn">
+      <strong>QuickBooks connect failed.</strong> {{ qbo_error_detail }}
+    </div>
+    {% endif %}
+
+    {% if qbo_connected and qbo_environment != 'production' %}
+    <div class="banner warn">
+      Connected to sandbox sample data. Live Whisker Waggin’ overhead needs Production keys and an HTTPS redirect URI.
+    </div>
+    {% elif not qbo_connected and qbo_configured and qbo_environment == 'production' %}
     <div class="banner">
-      <strong>QuickBooks (Development / sandbox):</strong>
-      If connect fails with "no sandbox companies found", create one at
-      <a href="https://developer.intuit.com" target="_blank">developer.intuit.com</a>
-      → Sandbox → Add sandbox company. For your real company data, use Production keys and set
-      <code>QBO_ENVIRONMENT=production</code> in <code>.env</code>.
+      <strong>QuickBooks not connected.</strong>
+      Production redirect URI must be exactly <code>{{ qbo_redirect_uri }}</code>.
+      Connect below, or paste the catcher callback URL if Intuit lands on GitHub Pages.
+      <form method="post" action="/qbo/finish" style="margin-top:12px; display:grid; gap:8px;">
+        <label for="callback_url">Finish QuickBooks connection</label>
+        <input id="callback_url" name="callback_url" type="url" required
+               placeholder="Paste catcher URL containing code= and realmId=">
+        <div>
+          <button type="submit" class="accent">Complete connection</button>
+        </div>
+      </form>
     </div>
     {% endif %}
 
     {% if not shepherd_configured or not qbo_configured %}
-    <div class="banner">
-      {% if not shepherd_configured %}<div>Shepherd credentials missing — copy <code>.env.example</code> to <code>.env</code> and fill in your keys.</div>{% endif %}
-      {% if not qbo_configured %}<div>QuickBooks app credentials missing — add your Intuit Developer Client ID and Secret to <code>.env</code>.</div>{% endif %}
+    <div class="banner warn">
+      {% if not shepherd_configured %}<div>Shepherd credentials missing in <code>.env</code>.</div>{% endif %}
+      {% if not qbo_configured %}<div>QuickBooks credentials missing in <code>.env</code>.</div>{% endif %}
     </div>
     {% endif %}
 
-    <form class="toolbar" method="get">
-      <label>Start<input type="date" name="start" value="{{ start_date }}"></label>
-      <label>End<input type="date" name="end" value="{{ end_date }}"></label>
-      <button type="submit">Update period</button>
-      <a class="button secondary" href="/export/summary.csv?start={{ start_date }}&amp;end={{ end_date }}">Export CSV</a>
-      {% if qbo_configured and not qbo_connected %}
-      <a class="button" href="/qbo/connect">Connect QuickBooks</a>
-      {% endif %}
-    </form>
-
-    <div class="grid summary-grid">
-      <div class="card">
+    <div class="summary-grid">
+      <div class="metric">
         <div class="metric-label">Total Revenue</div>
         <div class="metric-value">{{ summary.revenue|currency }}</div>
       </div>
-      <div class="card">
+      <div class="metric cogs">
         <div class="metric-label">COGS</div>
         <div class="metric-value">{{ summary.cogs|currency }}</div>
       </div>
-      <div class="card">
+      <div class="metric overhead">
         <div class="metric-label">Overhead</div>
         <div class="metric-value">{{ summary.overhead|currency }}</div>
       </div>
-      <div class="card">
+      <div class="metric net">
         <div class="metric-label">Net Margin</div>
         <div class="metric-value">{{ summary.net_margin|currency }}</div>
+        <div class="metric-hint">Revenue − COGS − overhead</div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 16px;">
+    <div class="control-bar">
+      <form class="toolbar" method="get">
+        <label>Start<input type="date" name="start" value="{{ start_date }}"></label>
+        <label>End<input type="date" name="end" value="{{ end_date }}"></label>
+        <button type="submit">Update period</button>
+        <a class="button secondary" href="/export/summary.csv?start={{ start_date }}&amp;end={{ end_date }}">Export CSV</a>
+        {% if qbo_configured and not qbo_connected %}
+        <a class="button accent" href="/qbo/connect">Connect QuickBooks</a>
+        {% elif qbo_connected %}
+        <a class="button secondary" href="/qbo/disconnect">Disconnect QuickBooks</a>
+        {% endif %}
+      </form>
+      <div class="actions-row">
+        <button type="button" class="accent" onclick="runSync('/sync/all')">Sync All</button>
+        <button type="button" class="secondary" onclick="runSync('/sync/shepherd')">Sync Shepherd</button>
+        <button type="button" class="secondary" onclick="runSync('/sync/qbo')">Sync QuickBooks</button>
+        <span id="sync-status"></span>
+      </div>
+    </div>
+
+    <section class="panel">
       <h2>Client Margins</h2>
-      <p class="subtle">Monthly service review by client for {{ start_date }} through {{ end_date }}. Overhead allocated by each client's share of revenue.</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Client</th>
-            <th>Revenue</th>
-            <th>COGS</th>
-            <th>Gross Margin</th>
-            <th>Allocated Overhead</th>
-            <th>Net Margin</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for client in summary.clients %}
-          <tr>
-            <td>{{ client.client_name }}</td>
-            <td>{{ client.revenue|currency }}</td>
-            <td>{{ client.cogs|currency }}</td>
-            <td>{{ client.gross_margin|currency }} ({{ "%.1f"|format(client.gross_margin_pct) }}%)</td>
-            <td>{{ client.allocated_overhead|currency }}</td>
-            <td>{{ client.net_margin|currency }} ({{ "%.1f"|format(client.net_margin_pct) }}%)</td>
-          </tr>
-          {% else %}
-          <tr><td colspan="6">No client data for this period. Run <strong>Sync Shepherd</strong> to refresh client names.</td></tr>
+      <p class="subtle">{{ start_date }} → {{ end_date }}. Choose a client to review their allocated overhead and margins.</p>
+      {% if summary.clients %}
+      {% set clients_alpha = summary.clients|sort(attribute='client_name') %}
+      <div class="client-picker">
+        <label for="client-select">Client</label>
+        <select id="client-select">
+          <option value="">Select a client…</option>
+          {% for client in clients_alpha %}
+          <option value="{{ loop.index0 }}">{{ client.client_name }}</option>
           {% endfor %}
-        </tbody>
-      </table>
-    </div>
+        </select>
+      </div>
+      <div id="client-detail-empty" class="client-detail-empty">
+        Select a client to see revenue, COGS, gross margin, allocated overhead, and net margin.
+      </div>
+      <div id="client-detail" class="client-detail" aria-live="polite">
+        <div class="client-metrics">
+          <div class="client-metric">
+            <div class="metric-label">Revenue</div>
+            <div class="metric-value" id="client-revenue">—</div>
+          </div>
+          <div class="client-metric">
+            <div class="metric-label">COGS</div>
+            <div class="metric-value" id="client-cogs">—</div>
+          </div>
+          <div class="client-metric">
+            <div class="metric-label">Gross Margin</div>
+            <div class="metric-value" id="client-gross">—</div>
+            <div class="metric-hint" id="client-gross-pct"></div>
+          </div>
+          <div class="client-metric">
+            <div class="metric-label">Allocated Overhead</div>
+            <div class="metric-value" id="client-overhead">—</div>
+          </div>
+          <div class="client-metric net">
+            <div class="metric-label">Net Margin</div>
+            <div class="metric-value" id="client-net">—</div>
+            <div class="metric-hint" id="client-net-pct"></div>
+          </div>
+        </div>
+      </div>
+      <script id="client-margins-data" type="application/json">[
+        {%- for client in clients_alpha %}
+        {{ {
+          "client_name": client.client_name,
+          "revenue": client.revenue,
+          "cogs": client.cogs,
+          "gross_margin": client.gross_margin,
+          "gross_margin_pct": client.gross_margin_pct,
+          "allocated_overhead": client.allocated_overhead,
+          "net_margin": client.net_margin,
+          "net_margin_pct": client.net_margin_pct
+        } | tojson }}{% if not loop.last %},{% endif %}
+        {%- endfor %}
+      ]</script>
+      {% else %}
+      <div class="client-detail-empty">No client data for this period. Run Sync Shepherd.</div>
+      {% endif %}
+    </section>
 
-    <div class="toolbar">
-      <button type="button" onclick="runSync('/sync/all')">Sync All</button>
-      <button type="button" class="secondary" onclick="runSync('/sync/shepherd')">Sync Shepherd</button>
-      <button type="button" class="secondary" onclick="runSync('/sync/qbo')">Sync QuickBooks</button>
-      <span id="sync-status" class="subtle"></span>
-    </div>
-
-    <div class="card" style="margin-bottom: 16px;">
+    <section class="panel">
       <h2>Category Margins</h2>
-      <p class="subtle">Overhead allocated proportionally by each category's share of revenue.</p>
+      <p class="subtle">Overhead allocated proportionally by each category’s share of revenue.</p>
       <table>
         <thead>
           <tr>
             <th>Category</th>
-            <th>Revenue</th>
-            <th>COGS</th>
-            <th>Gross Margin</th>
-            <th>Allocated Overhead</th>
-            <th>Net Margin</th>
+            <th class="num">Revenue</th>
+            <th class="num">COGS</th>
+            <th class="num">Gross Margin</th>
+            <th class="num">Allocated Overhead</th>
+            <th class="num">Net Margin</th>
           </tr>
         </thead>
         <tbody>
           {% for category in summary.categories %}
           <tr>
             <td>{{ category.category }}</td>
-            <td>{{ category.revenue|currency }}</td>
-            <td>{{ category.cogs|currency }}</td>
-            <td>{{ category.gross_margin|currency }} ({{ "%.1f"|format(category.gross_margin_pct) }}%)</td>
-            <td>{{ category.allocated_overhead|currency }}</td>
-            <td>{{ category.net_margin|currency }} ({{ "%.1f"|format(category.net_margin_pct) }}%)</td>
+            <td class="num">{{ category.revenue|currency }}</td>
+            <td class="num">{{ category.cogs|currency }}</td>
+            <td class="num">{{ category.gross_margin|currency }} ({{ "%.1f"|format(category.gross_margin_pct) }}%)</td>
+            <td class="num">{{ category.allocated_overhead|currency }}</td>
+            <td class="num">{{ category.net_margin|currency }} ({{ "%.1f"|format(category.net_margin_pct) }}%)</td>
           </tr>
           {% else %}
           <tr><td colspan="6">No Shepherd data synced for this period yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>
-    </div>
+    </section>
 
-    <div class="card" style="margin-bottom: 16px;">
+    <section class="panel">
       <h2>QuickBooks Overhead Accounts</h2>
       <table>
         <thead>
           <tr>
             <th>Account</th>
             <th>Group</th>
-            <th>Amount</th>
+            <th class="num">Amount</th>
           </tr>
         </thead>
         <tbody>
@@ -272,16 +631,16 @@
           <tr>
             <td>{{ account.account_name }}</td>
             <td>{{ account.account_group }}</td>
-            <td>{{ account.amount|currency }}</td>
+            <td class="num">{{ account.amount|currency }}</td>
           </tr>
           {% else %}
           <tr><td colspan="3">No QuickBooks overhead synced for this period yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>
-    </div>
+    </section>
 
-    <div class="card">
+    <section class="panel">
       <h2>Recent Sync Activity</h2>
       <table>
         <thead>
@@ -305,16 +664,65 @@
           {% endfor %}
         </tbody>
       </table>
-    </div>
+    </section>
+
+    <p class="footer-note">
+      <img src="/static/brand/logo-icon-96.png" alt="">
+      Whisker Waggin’ Mobile Veterinary Care · internal margin dashboard
+    </p>
   </div>
 
   <script>
+    function formatMoney(value) {
+      const amount = Number(value || 0);
+      return amount.toLocaleString(undefined, {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function formatPct(value) {
+      return `${Number(value || 0).toFixed(1)}%`;
+    }
+
+    function initClientPicker() {
+      const dataEl = document.getElementById('client-margins-data');
+      const select = document.getElementById('client-select');
+      const detail = document.getElementById('client-detail');
+      const empty = document.getElementById('client-detail-empty');
+      if (!dataEl || !select || !detail || !empty) return;
+
+      const clients = JSON.parse(dataEl.textContent || '[]');
+
+      function showClient(index) {
+        if (index === '' || clients[index] == null) {
+          detail.classList.remove('is-visible');
+          empty.style.display = '';
+          return;
+        }
+        const client = clients[index];
+        document.getElementById('client-revenue').textContent = formatMoney(client.revenue);
+        document.getElementById('client-cogs').textContent = formatMoney(client.cogs);
+        document.getElementById('client-gross').textContent = formatMoney(client.gross_margin);
+        document.getElementById('client-gross-pct').textContent = formatPct(client.gross_margin_pct);
+        document.getElementById('client-overhead').textContent = formatMoney(client.allocated_overhead);
+        document.getElementById('client-net').textContent = formatMoney(client.net_margin);
+        document.getElementById('client-net-pct').textContent = formatPct(client.net_margin_pct);
+        empty.style.display = 'none';
+        detail.classList.add('is-visible');
+      }
+
+      select.addEventListener('change', () => showClient(select.value));
+    }
+
     async function runSync(path) {
       const params = new URLSearchParams(window.location.search);
       const start = params.get('start') || '{{ start_date }}';
       const end = params.get('end') || '{{ end_date }}';
       const status = document.getElementById('sync-status');
-      status.textContent = 'Syncing...';
+      status.textContent = 'Syncing…';
       try {
         const response = await fetch(`${path}?start=${start}&end=${end}`, { method: 'POST' });
         const data = await response.json();
@@ -326,6 +734,8 @@
         status.textContent = 'Sync failed.';
       }
     }
+
+    initClientPicker();
   </script>
 </body>
 </html>
