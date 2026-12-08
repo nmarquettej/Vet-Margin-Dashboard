@@ -142,13 +142,21 @@
     </div>
     {% endif %}
 
-    {% if not qbo_connected and qbo_configured %}
+    {% if qbo_connected %}
+    <div class="banner {% if qbo_environment != 'production' %}warn{% else %}good{% endif %}">
+      <strong>QuickBooks connected{% if qbo_company_name %}: {{ qbo_company_name }}{% endif %}</strong>
+      — mode <code>{{ qbo_environment }}</code>.
+      Sync overhead for the selected period after connecting.
+      {% if qbo_environment != 'production' %}
+      Sandbox is sample data only. Live Whisker Waggin’ overhead needs Production keys +
+      <code>QBO_ENVIRONMENT=production</code> and an HTTPS redirect URI Intuit accepts.
+      {% endif %}
+    </div>
+    {% elif qbo_configured %}
     <div class="banner">
-      <strong>QuickBooks (Development / sandbox):</strong>
-      If connect fails with "no sandbox companies found", create one at
-      <a href="https://developer.intuit.com" target="_blank">developer.intuit.com</a>
-      → Sandbox → Add sandbox company. For your real company data, use Production keys and set
-      <code>QBO_ENVIRONMENT=production</code> in <code>.env</code>.
+      <strong>QuickBooks not connected.</strong>
+      Local connect uses Development keys + <code>localhost</code> redirect (sandbox companies).
+      For live company data later: Production keys, permanent HTTPS redirect, then reconnect.
     </div>
     {% endif %}
 
@@ -166,6 +174,8 @@
       <a class="button secondary" href="/export/summary.csv?start={{ start_date }}&amp;end={{ end_date }}">Export CSV</a>
       {% if qbo_configured and not qbo_connected %}
       <a class="button" href="/qbo/connect">Connect QuickBooks</a>
+      {% elif qbo_connected %}
+      <a class="button secondary" href="/qbo/disconnect">Disconnect QuickBooks</a>
       {% endif %}
     </form>
 
