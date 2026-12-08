@@ -60,6 +60,7 @@ async def sync_shepherd(db: Session, start_date: datetime, end_date: datetime) -
             db.add(InvoiceLine(**line))
 
         report_note = ""
+        report_data = None
         try:
             api_payload, report_status = await client.get_revenue_cost_report(start_date, end_date)
             report_data = parse_report_api_payload(api_payload) if api_payload else None
@@ -69,26 +70,34 @@ async def sync_shepherd(db: Session, start_date: datetime, end_date: datetime) -
                     f" Shepherd report synced: revenue ${report_data.revenue:,.2f}, "
                     f"COGS ${report_data.cogs:,.2f}."
                 )
-            elif report_status == 403:
+            elif report_status and report_status >= 400:
                 report_note = (
-                    " Revenue & Cost report API returned 403 after using the corrected "
-                    "request format — Shepherd support may need to review endpoint authorization."
+                    f" Revenue & Cost report API returned HTTP {report_status}; "
+                    "dashboard COGS falls back to inventory estimates."
                 )
-        except Exception:
-            pass
+        except Exception as exc:
+            report_note = f" Revenue & Cost report parse/sync failed: {exc}."
 
         run.status = "success"
-        run.message = (
-            f"Synced {len(lines)} invoice lines from {len(invoices)} invoices. "
-            f"Revenue ${total_revenue:,.2f}, COGS ${total_cogs:,.2f} "
-            f"({len(journal_cogs)} inventory journal entries)."
-            f"{report_note}"
-        )
-        if total_cogs < total_revenue * 0.15 and not report_note:
-            run.message += (
-                " Note: COGS is a best-effort estimate from inventory data and may be "
-                "lower than Shepherd's Revenue & Cost report until that API is enabled."
+        if report_data and report_data.cogs > 0:
+            run.message = (
+                f"Synced {len(lines)} invoice lines from {len(invoices)} invoices. "
+                f"Practice totals from Shepherd Revenue & Cost report: "
+                f"revenue ${report_data.revenue:,.2f}, COGS ${report_data.cogs:,.2f}."
+                f"{report_note if 'failed' in report_note or 'HTTP' in report_note else ''}"
             )
+        else:
+            run.message = (
+                f"Synced {len(lines)} invoice lines from {len(invoices)} invoices. "
+                f"Revenue ${total_revenue:,.2f}, COGS ${total_cogs:,.2f} "
+                f"({len(journal_cogs)} inventory journal entries)."
+                f"{report_note}"
+            )
+            if total_cogs < total_revenue * 0.15:
+                run.message += (
+                    " Note: COGS is a best-effort estimate from inventory data and may be "
+                    "lower than Shepherd's Revenue & Cost report."
+                )
         if not lines and invoices:
             run.message = (
                 f"Fetched {len(invoices)} invoices but no line items were found. "

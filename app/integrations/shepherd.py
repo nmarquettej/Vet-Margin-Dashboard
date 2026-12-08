@@ -7,7 +7,8 @@ import httpx
 
 from app.config import settings
 
-REVENUE_COST_REPORT_DATASOURCE = "revenueAndCostOverviewBundleSaleAnalysisReportDataSource"
+# Full Sales Margin Analysis (not the narrower Bundle Sale Analysis datasource).
+REVENUE_COST_REPORT_DATASOURCE = "revenueAndCostOverviewReportDataSource"
 REVENUE_COST_REPORT_ENDPOINT = "open-api-reports/revenue-and-cost-overview-report"
 INVOICES_ENDPOINT = "open-api-invoices"
 INVOICE_ITEMS_ENDPOINT = "open-api-invoice-items"
@@ -110,19 +111,35 @@ class ShepherdClient:
         date_from: datetime,
         date_to: datetime,
     ) -> tuple[dict[str, Any] | None, int | None]:
-        """Shepherd's native Revenue & Cost Overview report."""
-        try:
-            payload = await self._post(
-                REVENUE_COST_REPORT_ENDPOINT,
-                {
-                    "fromDate": format_shepherd_report_datetime(date_from),
-                    "toDate": format_shepherd_report_datetime(date_to),
-                    "dataSourceName": REVENUE_COST_REPORT_DATASOURCE,
-                },
+        """Shepherd's native Revenue & Cost Overview report.
+
+        Shepherd returns this endpoint as plain text / HTML (not JSON).
+        """
+        body = {
+            "fromDate": format_shepherd_report_datetime(date_from),
+            "toDate": format_shepherd_report_datetime(date_to),
+            "dataSourceName": REVENUE_COST_REPORT_DATASOURCE,
+        }
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            response = await client.post(
+                f"{self.base_url}/{REVENUE_COST_REPORT_ENDPOINT.lstrip('/')}",
+                headers=self.headers,
+                json=body,
             )
-            return payload, 200
-        except httpx.HTTPStatusError as exc:
-            return None, exc.response.status_code
+            if response.status_code >= 400:
+                return None, response.status_code
+
+            content_type = (response.headers.get("content-type") or "").lower()
+            if "json" in content_type:
+                try:
+                    return response.json(), 200
+                except ValueError:
+                    return None, 200
+
+            text = (response.text or "").strip()
+            if not text:
+                return None, 200
+            return {"_report_text": text}, 200
 
     async def get_invoice_items(
         self,
